@@ -22,5 +22,7 @@ npm start
 
 - Type a task and press **Enter**. The input stays focused, so you can keep adding.
 - **✕** (left) deletes a task, **✓** (right) completes it.
+- Drag a task up or down to reorder the list.
+- Click a task's text to show or hide a small timer with how long it has been on the list.
 - The counter at the top shows how many tasks you completed this session. It resets when you close the app.
 - Drag the window by its top bar. Use the **–** button to minimize, which is the only time it stops staying on top.

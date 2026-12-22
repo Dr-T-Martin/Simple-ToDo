@@ -224,6 +224,30 @@
     .item.multiline .text span::after { display: none; }
 
     .item.completing button { pointer-events: none; opacity: 0.4; }
+
+    /* Drag to reorder */
+    .item { cursor: grab; }
+    .item:active { cursor: grabbing; }
+    .item.dragging {
+      opacity: 0.45;
+      border-style: dashed;
+      border-color: rgba(255, 160, 60, 0.45);
+    }
+    .item.completing, .item.leaving { cursor: default; }
+
+    /* Open-time timer */
+    .timer {
+      display: none;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: #ffb15c;
+      background: rgba(255, 160, 60, 0.12);
+      border: 1px solid rgba(255, 160, 60, 0.22);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .item.timer-on .timer { display: block; }
   </style>
 </head>
 <body>
@@ -275,6 +299,42 @@
       setTimeout(() => { li.remove(); updateEmpty(); }, 320);
     }
 
+    let dragging = null;
+
+    function formatElapsed(ms) {
+      const total = Math.floor(ms / 1000);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = String(total % 60).padStart(2, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+    }
+
+    function updateTimer(li) {
+      li.querySelector('.timer').textContent = formatElapsed(Date.now() - Number(li.dataset.created));
+    }
+
+    setInterval(() => list.querySelectorAll('.item.timer-on').forEach(updateTimer), 1000);
+
+    // The item the dragged one should be inserted before (null = end of list)
+    function itemAfter(y) {
+      const items = [...list.querySelectorAll('.item:not(.dragging):not(.leaving)')];
+      return items.find((el) => {
+        const r = el.getBoundingClientRect();
+        return y < r.top + r.height / 2;
+      }) || null;
+    }
+
+    list.addEventListener('dragover', (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const after = itemAfter(e.clientY);
+      if (after === dragging.nextElementSibling) return;
+      if (after) list.insertBefore(dragging, after);
+      else list.appendChild(dragging);
+    });
+    list.addEventListener('drop', (e) => e.preventDefault());
+
     function addTodo(text) {
       const li = document.createElement('li');
       li.className = 'item';
@@ -297,6 +357,37 @@
 
       del.addEventListener('click', () => { removeItem(li); input.focus(); });
 
+      const timer = document.createElement('span');
+      timer.className = 'timer';
+      li.dataset.created = Date.now();
+
+      textEl.title = 'Click to show or hide how long this task has been open';
+      textEl.addEventListener('click', () => {
+        if (li.classList.contains('completing')) return;
+        li.classList.toggle('timer-on');
+        if (li.classList.contains('timer-on')) updateTimer(li);
+      });
+
+      // Drag to reorder
+      li.draggable = true;
+      li.addEventListener('dragstart', (e) => {
+        if (li.classList.contains('completing') || li.classList.contains('leaving')) {
+          e.preventDefault();
+          return;
+        }
+        dragging = li;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', '');
+        requestAnimationFrame(() => li.classList.add('dragging'));
+      });
+      li.addEventListener('dragend', () => {
+        li.classList.remove('dragging');
+        dragging = null;
+        input.focus();
+      });
+      // Don't replay the enter animation when the item is moved in the DOM
+      li.addEventListener('animationend', () => { li.style.animation = 'none'; });
+
       done.addEventListener('click', () => {
         if (li.classList.contains('completing')) return;
         // Text that wraps over several lines can't use a single drawn line
@@ -313,7 +404,7 @@
         input.focus();
       });
 
-      li.append(del, textEl, done);
+      li.append(del, textEl, timer, done);
       list.appendChild(li);
       list.scrollTop = list.scrollHeight;
       updateEmpty();

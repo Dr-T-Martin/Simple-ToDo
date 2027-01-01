@@ -40,14 +40,22 @@
     .glow.a { width: 220px; height: 220px; background: #ff3b2f; top: -70px; left: -60px; }
     .glow.b { width: 200px; height: 200px; background: #ff8a1f; bottom: -80px; right: -50px; opacity: 0.45; }
 
-    .content {
+    .layout {
       position: relative;
       z-index: 1;
+      display: flex;
+      height: 100%;
+      backdrop-filter: blur(24px) saturate(140%);
+    }
+
+    .content {
+      position: relative;
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       height: 100%;
       padding: 0 14px 14px;
-      backdrop-filter: blur(24px) saturate(140%);
     }
 
     /* Title bar (draggable) */
@@ -248,6 +256,176 @@
       padding: 2px 6px;
     }
     .item.timer-on .timer { display: block; }
+
+    /* ---------- GitHub side panel ---------- */
+    .side-toggle {
+      position: absolute;
+      left: 1px; top: 50%;
+      transform: translateY(-50%);
+      width: 12px; height: 44px;
+      border: none; border-radius: 6px;
+      background: transparent;
+      color: rgba(232, 234, 242, 0.22);
+      cursor: pointer;
+      display: grid; place-items: center;
+      z-index: 2;
+      transition: background 0.15s, color 0.15s;
+    }
+    .side-toggle:hover { background: rgba(255, 255, 255, 0.07); color: rgba(232, 234, 242, 0.8); }
+    .side-toggle svg { transition: transform 0.2s; }
+    .shell.side-open .side-toggle svg { transform: scaleX(-1); }
+
+    .side {
+      display: none;
+      flex-direction: column;
+      width: 260px; /* must match SIDE_W in main.js */
+      flex-shrink: 0;
+      height: 100%;
+      padding: 0 0 14px 14px;
+      min-height: 0;
+    }
+    .shell.side-open .side { display: flex; animation: side-in 0.22s ease-out; }
+    @keyframes side-in {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .side .titlebar .controls button { width: 24px; height: 24px; }
+
+    .gh-select {
+      -webkit-app-region: no-drag;
+      max-width: 130px;
+      height: 24px;
+      font: inherit;
+      font-size: 11px;
+      color: rgba(232, 234, 242, 0.75);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 7px;
+      padding: 0 4px;
+      outline: none;
+      cursor: pointer;
+    }
+    .gh-select option { background: #2a1c17; color: #e8eaf2; }
+
+    .side-section {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .side-section + .side-section { margin-top: 10px; }
+    .section-label {
+      font-size: 11px;
+      color: rgba(232, 234, 242, 0.5);
+      padding: 0 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .section-label label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .section-label input { accent-color: #ff9a3c; margin: 0; }
+
+    .scroll {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 2px;
+    }
+    .scroll::-webkit-scrollbar { width: 6px; }
+    .scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+    .gh-status {
+      font-size: 11.5px;
+      color: rgba(232, 234, 242, 0.35);
+      text-align: center;
+      padding: 12px 4px;
+      line-height: 1.4;
+      user-select: text;
+    }
+    .gh-status.error { color: #ff9aa6; }
+
+    .repo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .repo:hover { background: rgba(255, 255, 255, 0.06); }
+    .repo .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .repo .owner { color: rgba(232, 234, 242, 0.35); }
+    .repo.none { color: rgba(232, 234, 242, 0.4); }
+    .pr-count {
+      flex-shrink: 0;
+      min-width: 20px;
+      text-align: center;
+      font-size: 10.5px;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--c, #ffb15c);
+      background: color-mix(in srgb, var(--c, #ffb15c) 16%, transparent);
+    }
+    .repo.none .pr-count { color: rgba(232, 234, 242, 0.3); background: rgba(255, 255, 255, 0.04); }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 12px;
+      flex-shrink: 0;
+      cursor: pointer;
+      background: color-mix(in srgb, var(--c) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c) 22%, transparent);
+      border-left: 3px solid var(--c);
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .banner:hover { background: color-mix(in srgb, var(--c) 16%, transparent); }
+    .banner.drop {
+      background: color-mix(in srgb, var(--c) 26%, transparent);
+      border-color: color-mix(in srgb, var(--c) 60%, transparent);
+      transform: translateX(2px);
+    }
+    .banner .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .banner .pr-count { background: color-mix(in srgb, var(--c) 20%, transparent); }
+
+    /* Task linked to a repo */
+    .link-dot {
+      display: none;
+      flex-shrink: 0;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      cursor: pointer;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent);
+    }
+    .item.linked .link-dot { display: block; }
+    .item.linked { border-left-color: color-mix(in srgb, var(--c) 55%, transparent); }
+
+    .links {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+    }
   </style>
 </head>
 <body>
@@ -255,10 +433,44 @@
     <div class="glow a"></div>
     <div class="glow b"></div>
 
+    <div class="layout">
+    <aside id="side" class="side">
+      <div class="titlebar">
+        <div class="title">GitHub</div>
+        <div class="controls">
+          <select id="ownerFilter" class="gh-select" title="Whose repositories to show"></select>
+          <button id="refreshBtn" title="Refresh" aria-label="Refresh">
+            <svg width="11" height="11" viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.5v2.5H7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="section-label">
+          <span>Repositories</span>
+          <label><input id="onlyPrs" type="checkbox" checked /> open PRs only</label>
+        </div>
+        <ul id="repoList" class="scroll"></ul>
+        <div id="ghStatus" class="gh-status"></div>
+      </div>
+
+      <div class="side-section">
+        <div class="section-label"><span>Drag a task onto a repo to link it</span></div>
+        <div id="banners" class="scroll"></div>
+        <div id="bannerStatus" class="gh-status"></div>
+      </div>
+    </aside>
+
     <div class="content">
+      <button id="sideToggle" class="side-toggle" title="GitHub" aria-label="Show or hide GitHub panel">
+        <svg width="7" height="12" viewBox="0 0 7 12"><path d="M5.5 1.5L1.5 6l4 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <div class="titlebar">
         <div class="title">To do</div>
         <div class="controls">
+          <button id="pinBtn" title="Bring back on top" aria-label="Bring back on top">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 9V4M2 4l3-3 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </button>
           <button id="minBtn" title="Minimize" aria-label="Minimize">
             <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
           </button>
@@ -276,6 +488,8 @@
         <div id="empty" class="empty">Nothing here yet</div>
       </div>
     </div>
+    </div>
+    <svg id="links" class="links"></svg>
   </div>
 
   <script>
@@ -296,7 +510,8 @@
     function removeItem(li) {
       li.style.maxHeight = li.offsetHeight + 'px';
       requestAnimationFrame(() => li.classList.add('leaving'));
-      setTimeout(() => { li.remove(); updateEmpty(); }, 320);
+      kickLinks(350);
+      setTimeout(() => { li.remove(); updateEmpty(); drawLinks(); }, 320);
     }
 
     let dragging = null;
@@ -378,7 +593,7 @@
         dragging = li;
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', '');
-        requestAnimationFrame(() => li.classList.add('dragging'));
+        requestAnimationFrame(() => { if (dragging === li) li.classList.add('dragging'); });
       });
       li.addEventListener('dragend', () => {
         li.classList.remove('dragging');
@@ -404,7 +619,11 @@
         input.focus();
       });
 
-      li.append(del, textEl, timer, done);
+      const dot = document.createElement('span');
+      dot.className = 'link-dot';
+      dot.addEventListener('click', (e) => { e.stopPropagation(); linkTask(li, null); });
+
+      li.append(del, dot, textEl, timer, done);
       list.appendChild(li);
       list.scrollTop = list.scrollHeight;
       updateEmpty();
@@ -419,8 +638,255 @@
       input.focus();
     });
 
+    document.getElementById('pinBtn').addEventListener('click', () => window.windowControls.pin());
     document.getElementById('minBtn').addEventListener('click', () => window.windowControls.minimize());
     document.getElementById('closeBtn').addEventListener('click', () => window.windowControls.close());
+
+    /* ---------- GitHub side panel ---------- */
+    const shellEl = document.querySelector('.shell');
+    const sideToggle = document.getElementById('sideToggle');
+    const ownerFilter = document.getElementById('ownerFilter');
+    const onlyPrs = document.getElementById('onlyPrs');
+    const repoList = document.getElementById('repoList');
+    const ghStatus = document.getElementById('ghStatus');
+    const bannersEl = document.getElementById('banners');
+    const bannerStatus = document.getElementById('bannerStatus');
+    const linksSvg = document.getElementById('links');
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const PALETTE = ['#4fc3f7', '#81c784', '#ba68c8', '#ffd54f', '#f06292', '#4db6ac',
+                     '#9575cd', '#aed581', '#64b5f6', '#ff8a65', '#dce775', '#90a4ae'];
+    const repoColors = JSON.parse(localStorage.getItem('repoColors') || '{}');
+    let repos = [];          // from gh
+    let loading = false;
+    let loadedAt = 0;
+    let sideOpen = false;
+    const bannerByRepo = new Map();
+
+    ownerFilter.dataset.value = localStorage.getItem('ghOwner') || '';
+    onlyPrs.checked = localStorage.getItem('ghOnlyPrs') !== '0';
+
+    // Stable colour per repo: keep earlier choices, avoid clashing with other repos on screen
+    function colorFor(id) {
+      if (repoColors[id]) return repoColors[id];
+      const inUse = new Set(repos.filter((r) => r.prs > 0).map((r) => repoColors[r.id]).filter(Boolean));
+      const free = PALETTE.find((c) => !inUse.has(c));
+      repoColors[id] = free || PALETTE[Object.keys(repoColors).length % PALETTE.length];
+      localStorage.setItem('repoColors', JSON.stringify(repoColors));
+      return repoColors[id];
+    }
+
+    function visibleRepos() {
+      const owner = ownerFilter.value;
+      return repos.filter((r) => !owner || r.owner === owner);
+    }
+
+    function pullsUrl(id) { return `https://github.com/${id}/pulls`; }
+
+    function renderOwners() {
+      const me = repos[0] && repos[0].me;
+      const owners = [...new Set(repos.map((r) => r.owner))]
+        .sort((a, b) => (a === me ? -1 : b === me ? 1 : a.localeCompare(b)));
+      const current = ownerFilter.value || ownerFilter.dataset.value;
+      ownerFilter.innerHTML = '';
+      ownerFilter.add(new Option('All', ''));
+      owners.forEach((o) => ownerFilter.add(new Option(o === me ? `${o} (personal)` : o, o)));
+      ownerFilter.value = owners.includes(current) ? current : '';
+    }
+
+    function renderRepos() {
+      repoList.innerHTML = '';
+      const all = visibleRepos();
+      const shown = all
+        .filter((r) => !onlyPrs.checked || r.prs > 0)
+        .sort((a, b) => b.prs - a.prs);
+      const showOwner = !ownerFilter.value;
+      for (const r of shown) {
+        const li = document.createElement('li');
+        li.className = 'repo' + (r.prs ? '' : ' none');
+        li.title = `${r.id} — open pull requests`;
+        if (r.prs) li.style.setProperty('--c', colorFor(r.id));
+        const name = document.createElement('span');
+        name.className = 'name';
+        if (showOwner) {
+          const o = document.createElement('span');
+          o.className = 'owner';
+          o.textContent = r.owner + '/';
+          name.appendChild(o);
+        }
+        name.appendChild(document.createTextNode(r.name));
+        const count = document.createElement('span');
+        count.className = 'pr-count';
+        count.textContent = r.prs;
+        li.append(name, count);
+        li.addEventListener('click', () => window.github.open(pullsUrl(r.id)));
+        repoList.appendChild(li);
+      }
+      if (!loading && repos.length) {
+        ghStatus.classList.remove('error');
+        ghStatus.textContent = shown.length ? '' : (onlyPrs.checked ? 'No open pull requests' : 'No repositories');
+      }
+    }
+
+    function renderBanners() {
+      bannersEl.innerHTML = '';
+      bannerByRepo.clear();
+      // Repos with open PRs, plus any repo a task is still linked to
+      const linked = new Set([...list.querySelectorAll('.item.linked')].map((li) => li.dataset.repo));
+      const byId = new Map(repos.map((r) => [r.id, r]));
+      const ids = visibleRepos().filter((r) => r.prs > 0).sort((a, b) => b.prs - a.prs).map((r) => r.id);
+      linked.forEach((id) => { if (!ids.includes(id)) ids.push(id); });
+
+      for (const id of ids) {
+        const r = byId.get(id);
+        const el = document.createElement('div');
+        el.className = 'banner';
+        el.style.setProperty('--c', colorFor(id));
+        el.title = `${id}\nDrop a task here to link it (drop again to unlink). Click to open pull requests.`;
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = r ? r.name : id.split('/')[1];
+        const count = document.createElement('span');
+        count.className = 'pr-count';
+        count.textContent = r ? r.prs : 0;
+        el.append(name, count);
+
+        el.addEventListener('click', () => window.github.open(pullsUrl(id)));
+        el.addEventListener('dragover', (e) => {
+          if (!dragging) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          el.classList.add('drop');
+        });
+        el.addEventListener('dragleave', () => el.classList.remove('drop'));
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('drop');
+          if (!dragging) return;
+          linkTask(dragging, dragging.dataset.repo === id ? null : id);
+        });
+
+        bannersEl.appendChild(el);
+        bannerByRepo.set(id, el);
+      }
+      bannerStatus.textContent = ids.length || loading ? '' : (repos.length ? 'No repositories with open PRs' : '');
+      drawLinks();
+    }
+
+    function linkTask(li, id) {
+      if (id) {
+        li.dataset.repo = id;
+        li.classList.add('linked');
+        li.style.setProperty('--c', colorFor(id));
+        li.querySelector('.link-dot').title = `Linked to ${id} (click to unlink)`;
+      } else {
+        delete li.dataset.repo;
+        li.classList.remove('linked');
+        li.style.removeProperty('--c');
+      }
+      renderBanners();
+    }
+
+    async function loadRepos() {
+      if (loading) return;
+      loading = true;
+      ghStatus.classList.remove('error');
+      if (!repos.length) ghStatus.textContent = 'Loading repositories…';
+      const res = await window.github.repos();
+      loading = false;
+      if (res.error) {
+        ghStatus.classList.add('error');
+        ghStatus.textContent = res.error;
+        bannerStatus.textContent = '';
+        return;
+      }
+      repos = res.repos;
+      loadedAt = Date.now();
+      ghStatus.textContent = repos.length ? '' : 'No repositories found';
+      renderOwners();
+      renderRepos();
+      renderBanners();
+    }
+
+    // Lines from each repo banner to its linked tasks
+    function drawLinks() {
+      linksSvg.replaceChildren();
+      if (!sideOpen) return;
+      const base = shellEl.getBoundingClientRect();
+      const listR = list.getBoundingClientRect();
+      const banR = bannersEl.getBoundingClientRect();
+      for (const li of list.querySelectorAll('.item.linked:not(.leaving)')) {
+        const banner = bannerByRepo.get(li.dataset.repo);
+        if (!banner) continue;
+        const b = banner.getBoundingClientRect();
+        const t = li.getBoundingClientRect();
+        const by = b.top + b.height / 2;
+        const ty = t.top + t.height / 2;
+        if (by < banR.top || by > banR.bottom || ty < listR.top || ty > listR.bottom) continue;
+        const x1 = b.right - base.left, y1 = by - base.top;
+        const x2 = t.left - base.left, y2 = ty - base.top;
+        const dx = Math.max(12, (x2 - x1) / 2);
+        const color = repoColors[li.dataset.repo];
+
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', `M${x1} ${y1} C${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '1.25');
+        path.setAttribute('stroke-opacity', '0.55');
+        linksSvg.appendChild(path);
+        for (const [cx, cy] of [[x1, y1], [x2, y2]]) {
+          const c = document.createElementNS(SVG_NS, 'circle');
+          c.setAttribute('cx', cx);
+          c.setAttribute('cy', cy);
+          c.setAttribute('r', '2');
+          c.setAttribute('fill', color);
+          c.setAttribute('fill-opacity', '0.8');
+          linksSvg.appendChild(c);
+        }
+      }
+    }
+
+    // Redraw every frame for a short while (while items animate or move)
+    let kickUntil = 0;
+    function kickLinks(ms = 400) {
+      if (!sideOpen) return;
+      const running = Date.now() < kickUntil;
+      kickUntil = Math.max(kickUntil, Date.now() + ms);
+      if (running) return;
+      (function frame() {
+        drawLinks();
+        if (Date.now() < kickUntil) requestAnimationFrame(frame);
+      })();
+    }
+
+    new MutationObserver(() => kickLinks()).observe(list, { childList: true });
+    list.addEventListener('scroll', drawLinks);
+    bannersEl.addEventListener('scroll', drawLinks);
+    window.addEventListener('resize', () => kickLinks(150));
+
+    async function setSide(open) {
+      sideOpen = open;
+      shellEl.classList.toggle('side-open', open);
+      await window.windowControls.side(open);
+      drawLinks();
+      kickLinks(400);
+      if (open && !loading && Date.now() - loadedAt > 5 * 60 * 1000) loadRepos();
+    }
+
+    sideToggle.addEventListener('click', () => { setSide(!sideOpen); input.focus(); });
+    document.getElementById('refreshBtn').addEventListener('click', loadRepos);
+    ownerFilter.addEventListener('change', () => {
+      localStorage.setItem('ghOwner', ownerFilter.value);
+      renderRepos();
+      renderBanners();
+    });
+    onlyPrs.addEventListener('change', () => {
+      localStorage.setItem('ghOnlyPrs', onlyPrs.checked ? '1' : '0');
+      renderRepos();
+    });
+    // Keep PR counts fresh while the panel is open
+    setInterval(() => { if (sideOpen) loadRepos(); }, 5 * 60 * 1000);
 
     window.addEventListener('focus', () => input.focus());
     updateEmpty();
